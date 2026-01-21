@@ -38,3 +38,65 @@ Hello, world
 $ python helloworld.py --version
 helloworld 0.1
 ```
+
+main.py (what it does)
+----------------------
+
+The program’s primary implementation lives in `helloworld/main.py`.
+
+In this package, there are three related pieces:
+
+- `helloworld/main.py`: the actual CLI implementation (argument parsing + printing).
+- `pyproject.toml`: registers the console script entry point:
+  `helloworld_in_python = "helloworld.main:main"`
+- `helloworld.py`: a convenience wrapper so you can run the program without installing;
+  it simply calls `helloworld.main.main()`.
+
+Behavior of `helloworld/main.py`
+--------------------------------
+
+`helloworld/main.py` defines a `main(argv=None)` function that:
+
+1. Builds an `argparse.ArgumentParser` with a short description.
+2. Supports:
+   - `--help` (handled by argparse)
+   - `--version` (prints `helloworld <version>` where the version comes from
+     `helloworld.__version__`, read from `helloworld/VERSION.txt`)
+3. Rejects unknown arguments (because it calls `parser.parse_args(argv[1:])`).
+4. Prints:
+
+```
+Hello, world
+```
+
+5. Returns exit code `0` on success.
+
+How to run it
+-------------
+
+### Option A: Install and use the console script (recommended)
+
+```shell
+pip install .
+helloworld_in_python
+```
+
+### Option B: Run directly without installing (wrapper script)
+
+```shell
+python helloworld.py
+```
+
+### Option C: Call the module entry point function from Python
+
+```python
+from helloworld.main import main
+main(["helloworld_in_python"])
+```
+
+Notes:
+
+- The `argv` parameter is expected to look like `sys.argv` (i.e., the first element is the
+  program name). If you pass `argv=None`, it will default to `sys.argv`.
+- The program intentionally has no positional arguments; any extra arguments will raise an
+  argparse error.
